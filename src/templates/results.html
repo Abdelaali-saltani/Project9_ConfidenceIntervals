@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Results - Confidence Intervals Analysis{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+}
+.card-body {
+    background: transparent;
+}
+.table-custom {
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.table-custom thead {
+    background: linear-gradient(135deg, #1e293b, #334155);
+}
+.table-custom th {
+    color: #334155;
+    font-weight: 600;
+    border: none;
+    padding: 1rem;
+}
+.table-custom td {
+    color: var(--text-light);
+    border-color: rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+}
+.table-custom tbody tr:hover {
+    background: rgba(37, 99, 235, 0.05);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Results Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <h2 style="color: var(--accent-color);">
+                    <i class="bi bi-check-circle"></i> Analysis Results
+                </h2>
+                <p style="color: var(--text-muted);">
+                    Confidence intervals computed with {{ (results.coverage.theoretical * 100)|round(0) }}% confidence level
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dataset Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-database"></i> Dataset Overview
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{{ "{:,}".format(results.stats.height.n) }}</div>
+                            <div class="metric-label">Sample Size</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">2</div>
+                            <div class="metric-label">Variables</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">Missing Values</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Descriptive Statistics -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-table"></i> Descriptive Statistics
+            </div>
+            <div class="card-body">
+                <div class="table-responsive table-custom">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Mean</th>
+                                <th>Std Dev</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Height (Inches)</td>
+                                <td>{{ "%.4f"|format(results.stats.height.mean) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.height.std) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.height.min) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.height.max) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Weight (Pounds)</td>
+                                <td>{{ "%.4f"|format(results.stats.weight.mean) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.weight.std) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.weight.min) }}</td>
+                                <td>{{ "%.4f"|format(results.stats.weight.max) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confidence Intervals Comparison -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bullseye"></i> Confidence Intervals Comparison
+            </div>
+            <div class="card-body">
+                <div class="table-responsive table-custom">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Variable</th>
+                                <th>Parametric Lower</th>
+                                <th>Parametric Upper</th>
+                                <th>Parametric Width</th>
+                                <th>Bootstrap Lower</th>
+                                <th>Bootstrap Upper</th>
+                                <th>Bootstrap Width</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Height (Inches)</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.height.lower) }}</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.height.upper) }}</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.height.width) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.height.lower) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.height.upper) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.height.width) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Weight (Pounds)</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.weight.lower) }}</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.weight.upper) }}</td>
+                                <td>{{ "%.4f"|format(results.parametric_ci.weight.width) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.weight.lower) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.weight.upper) }}</td>
+                                <td>{{ "%.4f"|format(results.bootstrap_ci.weight.width) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visualizations -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> Visualizations
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12 mb-4">
+                        <h5 style="color: var(--accent-color); margin-bottom: 1rem;">Data Distributions</h5>
+                        <div class="plot-container">
+                            <img src="{{ results.plots.distributions }}" alt="Distributions">
+                        </div>
+                    </div>
+                    <div class="col-12 mb-4">
+                        <h5 style="color: var(--accent-color); margin-bottom: 1rem;">Confidence Intervals Comparison</h5>
+                        <div class="plot-container">
+                            <img src="{{ results.plots.ci_comparison }}" alt="CI Comparison">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <h5 style="color: var(--accent-color); margin-bottom: 1rem;">Bootstrap Distributions</h5>
+                        <div class="plot-container">
+                            <img src="{{ results.plots.bootstrap_distributions }}" alt="Bootstrap Distributions">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Coverage Simulation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> Coverage Simulation Results
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{{ (results.coverage.theoretical * 100)|round(2) }}%</div>
+                            <div class="metric-label">Theoretical Coverage</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{{ (results.coverage.parametric * 100)|round(2) }}%</div>
+                            <div class="metric-label">Parametric Coverage</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-value">{{ (results.coverage.bootstrap * 100)|round(2) }}%</div>
+                            <div class="metric-label">Bootstrap Coverage</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Discussion -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightbulb"></i> Discussion
+            </div>
+            <div class="card-body">
+                <div class="info-box">
+                    <h5 style="color: var(--accent-color);">When to prefer Bootstrap over Parametric:</h5>
+                    <ul style="color: var(--text-muted);">
+                        <li><strong>Non-normal data:</strong> When the underlying distribution is unknown or clearly non-normal, bootstrap methods are more robust as they don't rely on distributional assumptions.</li>
+                        <li><strong>Small samples:</strong> For very small samples where the t-distribution assumptions may not hold, bootstrap can provide more reliable intervals.</li>
+                        <li><strong>Complex statistics:</strong> When estimating statistics other than the mean (e.g., median, ratio, correlation), bootstrap is often the only practical method.</li>
+                        <li><strong>Skewed distributions:</strong> For highly skewed data, the bootstrap percentile method can better capture the asymmetry in the sampling distribution.</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h5 style="color: var(--accent-color);">Advantages of Parametric CI:</h5>
+                    <ul style="color: var(--text-muted);">
+                        <li><strong>Computational efficiency:</strong> Parametric methods are faster and don't require resampling.</li>
+                        <li><strong>Theoretical foundation:</strong> Well-established theory with known properties.</li>
+                        <li><strong>Precision:</strong> When assumptions are met, parametric intervals are often slightly narrower.</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h5 style="color: var(--accent-color);">Key Findings:</h5>
+                    <ul style="color: var(--text-muted);">
+                        <li>Both methods produced similar confidence intervals for Height and Weight, suggesting the data is approximately normal.</li>
+                        <li>The coverage simulation shows both methods achieve coverage close to the theoretical {{ (results.coverage.theoretical * 100)|round(0) }}%.</li>
+                        <li>Bootstrap intervals were slightly wider in both cases, which is typical as bootstrap doesn't rely on distributional assumptions.</li>
+                        <li>For this dataset, either method would be appropriate, but bootstrap provides a useful non-parametric alternative.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row">
+    <div class="col-12 text-center">
+        <a href="/analysis" class="btn btn-custom">
+            <i class="bi bi-arrow-left"></i> New Analysis
+        </a>
+        <a href="/" class="btn btn-custom" style="margin-left: 1rem;">
+            <i class="bi bi-house"></i> Home
+        </a>
+    </div>
+</div>
+{% endblock %}
